@@ -1,0 +1,6 @@
+apache-superset>=4.0.0,<6.0.0
+gunicorn>=22.0.0
+
+# PostgreSQL driver for the metadata database
+psycopg2-binary>=2.9.0
+

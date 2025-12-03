@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: viz-backend
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_ENV: production
+      # Metadata database (PostgreSQL) used by Superset
+      SUPERSET_DATABASE_URI: postgresql+psycopg2://superset:superset@viz-db:5432/superset
+      # Initial admin credentials (change in real environments)
+      SUPERSET_ADMIN_USERNAME: admin
+      SUPERSET_ADMIN_PASSWORD: admin
+      SUPERSET_ADMIN_FIRSTNAME: Admin
+      SUPERSET_ADMIN_LASTNAME: User
+      SUPERSET_ADMIN_EMAIL: admin@example.com
+
+  web:
+    build: ./web
+    container_name: viz-web
+    ports:
+      - "3000:80"
+    environment:
+      VITE_API_BASE_URL: "http://backend:8088"
+    depends_on:
+      - backend
+
+  mobile-web:
+    build: ./mobile
+    container_name: viz-mobile-web
+    ports:
+      - "3001:80"
+    environment:
+      API_BASE_URL: "http://backend:8088"
+    depends_on:
+      - backend
+
+  viz-db:
+    image: postgres:15-alpine
+    container_name: viz-db
+    environment:
+      POSTGRES_DB: superset
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: superset
+    ports:
+      - "5433:5432"
+    volumes:
+      - viz-db-data:/var/lib/postgresql/data
+
+volumes:
+  viz-db-data:
+
+
